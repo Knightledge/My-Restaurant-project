@@ -34,10 +34,20 @@ public class DinerOrderHud : MonoBehaviour
 
     private bool warnedMissingSlots;
     private string lastOverflow = null;
+    private CanvasGroup visibilityGroup;
 
     private void Awake()
     {
         if (manager == null) manager = FindAnyObjectByType<DinerManager>();
+
+        // If this component sits on the panel itself, use a CanvasGroup so the
+        // refresh loop keeps running while the panel is visually hidden.
+        if (panelRoot == gameObject)
+        {
+            visibilityGroup = panelRoot.GetComponent<CanvasGroup>();
+            if (visibilityGroup == null) visibilityGroup = panelRoot.AddComponent<CanvasGroup>();
+        }
+
         RebuildSlotList();
     }
 
@@ -88,10 +98,8 @@ public class DinerOrderHud : MonoBehaviour
         }
 
         bool hasOrders = activeTables.Count > 0;
-        if (panelRoot != null && panelRoot != gameObject && panelRoot.activeSelf != hasOrders)
-        {
-            panelRoot.SetActive(hasOrders);
-        }
+        bool visible = hasOrders && !GameSession.Ended && !RecipeBookUI.IsOpen;
+        SetPanelVisible(visible);
 
         if (activeSlots.Count == 0)
         {
@@ -111,7 +119,7 @@ public class DinerOrderHud : MonoBehaviour
                 activeSlots[i].Setup(
                     "Table " + activeTableNumbers[i],
                     BuildDishes(activeTables[i].Orders),
-                    true);
+                    visible && i < activeTables.Count);
             }
             else
             {
@@ -120,6 +128,36 @@ public class DinerOrderHud : MonoBehaviour
         }
 
         UpdateOverflow(activeTables.Count - activeSlots.Count);
+    }
+
+    private void SetPanelVisible(bool visible)
+    {
+        if (panelRoot != null && panelRoot != gameObject)
+        {
+            if (panelRoot.activeSelf != visible) panelRoot.SetActive(visible);
+            return;
+        }
+
+        if (panelRoot != null && visibilityGroup != null)
+        {
+            visibilityGroup.alpha = visible ? 1f : 0f;
+            visibilityGroup.interactable = visible;
+            visibilityGroup.blocksRaycasts = visible;
+            return;
+        }
+
+        // Panel Root is empty in the current scene, so hide each slot's real
+        // root here. Use the slot helper because the root may be a parent
+        // GameObject rather than the component's own GameObject.
+        for (int i = 0; i < activeSlots.Count; i++)
+        {
+            activeSlots[i].SetVisible(visible);
+        }
+
+        if (overflowText != null && overflowText.gameObject.activeSelf != visible)
+        {
+            overflowText.gameObject.SetActive(visible);
+        }
     }
 
     private string BuildDishes(IReadOnlyList<DinerOrder> orders)

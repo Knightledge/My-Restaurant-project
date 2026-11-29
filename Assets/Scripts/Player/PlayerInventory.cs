@@ -113,6 +113,7 @@ public class PlayerInventory : MonoBehaviour
 
     private void Update()
     {
+        RefreshHotbarVisibility();
         if (GameSession.Ended || RecipeBookUI.IsOpen) return;
 
         Keyboard kb = Keyboard.current;
@@ -134,6 +135,15 @@ public class PlayerInventory : MonoBehaviour
             if (scroll > 0.01f) SelectSlot(selectedIndex - 1);
             else if (scroll < -0.01f) SelectSlot(selectedIndex + 1);
         }
+    }
+
+    /// <summary>Hides the hotbar while the recipe panel or results screen is up.</summary>
+    private void RefreshHotbarVisibility()
+    {
+        if (builtRoot == null) return;
+
+        bool shouldHide = GameSession.Ended || RecipeBookUI.IsOpen;
+        if (builtRoot.activeSelf == shouldHide) builtRoot.SetActive(!shouldHide);
     }
 
     /// <summary>
@@ -184,6 +194,10 @@ public class PlayerInventory : MonoBehaviour
         }
 
         // Keep the real item under the dog, hidden; only the selected one shows.
+        // Disable its world collider while carried so it cannot push the player
+        // around (or through the floor) before it is dropped again.
+        SetItemCollidersEnabled(item, false);
+
         // Remember its authored rotation so dishes such as the pizza stay flat
         // when carried, dropped, reloaded onto a tray, or rendered as an icon.
         Quaternion authoredRotation = item.localRotation;
@@ -276,6 +290,7 @@ public class PlayerInventory : MonoBehaviour
         }
 
         Texture icon = ItemIconCache.GetIcon(newItem);
+        SetItemCollidersEnabled(newItem, false);
         Quaternion authoredRotation = newItem.localRotation;
 
         // Hide the old item immediately so it cannot overlap the replacement
@@ -333,6 +348,7 @@ public class PlayerInventory : MonoBehaviour
             slots[i] = null;
             icons[i] = null;
             itemRotations[i] = Quaternion.identity;
+            SetItemCollidersEnabled(item, true);
             item.gameObject.SetActive(true);
             item.SetParent(null);
             RefreshSlot(i);
@@ -457,6 +473,17 @@ public class PlayerInventory : MonoBehaviour
 
         ui = slot.AddComponent<HotbarSlotUI>();
         ui.Wire(icon, background, highlight, indexText);
+    }
+
+    private static void SetItemCollidersEnabled(Transform item, bool enabled)
+    {
+        if (item == null) return;
+
+        Collider[] colliders = item.GetComponentsInChildren<Collider>(true);
+        for (int i = 0; i < colliders.Length; i++)
+        {
+            colliders[i].enabled = enabled;
+        }
     }
 
     private void OnDestroy()

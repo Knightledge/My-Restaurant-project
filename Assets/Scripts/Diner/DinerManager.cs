@@ -230,11 +230,18 @@ public class DinerManager : MonoBehaviour
         for (int i = 0; i < dishes.Length; i++)
         {
             DishEntry dish = dishes[i];
-            if (dish == null || dish.iconPrefab == null) continue;
+            if (dish == null) continue;
             if (!string.Equals(dish.displayName, dishName, StringComparison.OrdinalIgnoreCase)) continue;
 
-            // ItemIconCache clones the item it is given, so use a temporary
-            // hidden instance instead of modifying the prefab asset itself.
+            // Prefer the exported PNG icons. Scene references to hidden dish
+            // models can be lost when the scene is edited, but the exported
+            // sprites are plain assets and always resolve by name.
+            Texture2D exportedIcon = LoadExportedIcon(dish);
+            if (exportedIcon != null) return exportedIcon;
+
+            if (dish.iconPrefab == null) return null;
+
+            // Fallback for older scenes: render the assigned dish prefab.
             GameObject source = Instantiate(dish.iconPrefab);
             source.SetActive(false);
             Texture icon = ItemIconCache.GetIcon(source.transform);
@@ -242,6 +249,41 @@ public class DinerManager : MonoBehaviour
             return icon;
         }
         return null;
+    }
+
+    private static Texture2D LoadExportedIcon(DishEntry dish)
+    {
+        int acceptedCount = dish.acceptedNames != null ? dish.acceptedNames.Length : 0;
+        string[] candidates = new string[acceptedCount + 1];
+        candidates[0] = dish.displayName;
+        if (acceptedCount > 0) Array.Copy(dish.acceptedNames, 0, candidates, 1, acceptedCount);
+
+        for (int i = 0; i < candidates.Length; i++)
+        {
+            string file = IconFileName(candidates[i]);
+            if (string.IsNullOrEmpty(file)) continue;
+
+            string path = "UI/Icons/" + file;
+            Sprite sprite = Resources.Load<Sprite>(path);
+            if (sprite != null) return sprite.texture;
+
+            Texture2D icon = Resources.Load<Texture2D>(path);
+            if (icon != null) return icon;
+        }
+        return null;
+    }
+
+    private static string IconFileName(string name)
+    {
+        if (string.IsNullOrEmpty(name)) return string.Empty;
+
+        string file = name.Replace("(Clone)", string.Empty).Trim().Replace(' ', '_');
+        const string ingredientPrefix = "food_ingredient_";
+        if (file.StartsWith(ingredientPrefix, StringComparison.OrdinalIgnoreCase))
+        {
+            file = file.Substring(ingredientPrefix.Length);
+        }
+        return file;
     }
 
     /// <summary>Called by a DinerTable when one order is served correctly.</summary>
@@ -343,7 +385,7 @@ public class DinerManager : MonoBehaviour
         public string displayName;
         public string[] acceptedNames;
 
-        [Tooltip("Finished dish prefab used to render the floating order icon. Leave empty to use the text label.")]
+        [Tooltip("Optional fallback prefab for the floating order icon. The exported PNG in Resources/UI/Icons is used first.")]
         public GameObject iconPrefab;
 
         public DishEntry()

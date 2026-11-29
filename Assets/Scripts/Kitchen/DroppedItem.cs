@@ -38,7 +38,12 @@ public class DroppedItem : MonoBehaviour
         transform.position = startPosition;
         transform.rotation = startRotation;
 
+        // The item may have had its colliders disabled while it was carried.
+        // Re-enable them now so it can land on the floor, then make sure the
+        // new collider can never shove the player through the floor.
+        SetCollidersEnabled(true);
         EnsureCollider();
+        IgnorePlayerCollisions();
         bottomOffset = CalculateBottomOffset();
 
         velocity = 0f;
@@ -167,6 +172,37 @@ public class DroppedItem : MonoBehaviour
             Mathf.Max(0.01f, size.y),
             Mathf.Max(0.01f, size.z));
         itemCollider = box;
+    }
+
+    private void SetCollidersEnabled(bool enabled)
+    {
+        Collider[] colliders = GetComponentsInChildren<Collider>(true);
+        for (int i = 0; i < colliders.Length; i++)
+        {
+            colliders[i].enabled = enabled;
+        }
+    }
+
+    /// <summary>
+    /// Dropped items are spawned at the player's drop point, so their collider
+    /// can overlap the dog on the first frame. Without this, Unity's collision
+    /// recovery can push the player down through the floor.
+    /// </summary>
+    private void IgnorePlayerCollisions()
+    {
+        if (ignoreRoot == null) return;
+
+        Collider[] playerColliders = ignoreRoot.GetComponentsInChildren<Collider>(true);
+        Collider[] itemColliders = GetComponentsInChildren<Collider>(true);
+        if (playerColliders.Length == 0 || itemColliders.Length == 0) return;
+
+        for (int i = 0; i < itemColliders.Length; i++)
+        {
+            for (int j = 0; j < playerColliders.Length; j++)
+            {
+                Physics.IgnoreCollision(itemColliders[i], playerColliders[j], true);
+            }
+        }
     }
 
     private float CalculateBottomOffset()

@@ -20,14 +20,20 @@ public class DinerOrderSlotUI : MonoBehaviour
     private string lastTable = null;
     private string lastDishes = null;
 
-    /// <summary>Sets the slot's text and visibility.</summary>
-    public void Setup(string tableText, string dishesText, bool visible)
+    /// <summary>Shows or hides this slot's actual panel GameObject.</summary>
+    public void SetVisible(bool visible)
     {
         GameObject target = root != null ? root : gameObject;
         if (target != null && target.activeSelf != visible)
         {
             target.SetActive(visible);
         }
+    }
+
+    /// <summary>Sets the slot's text and visibility.</summary>
+    public void Setup(string tableText, string dishesText, bool visible)
+    {
+        SetVisible(visible);
 
         SetText(tableLabel, tableText ?? string.Empty, ref lastTable);
         SetText(dishesLabel, dishesText ?? string.Empty, ref lastDishes);

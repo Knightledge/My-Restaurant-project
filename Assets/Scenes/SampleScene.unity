@@ -4152,7 +4152,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &202225391
 RectTransform:
   m_ObjectHideFlags: 0
@@ -5794,7 +5794,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 847ceeff323942cfa602a8e1c8853c02, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TrashBin
-  promptPrefix: 'Throw Away '
 --- !u!114 &293411888
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13207,9 +13206,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InventoryDispenser
   itemPrefab: {fileID: 3558747614307853492, guid: 93e2e3d783c1c984aab17f838f2bd1f5, type: 3}
   spawnPoint: {fileID: 0}
-  prompt: Take
-  returnPrompt: Return
-  itemPrompt: Take
+  prompt: Take Meat
+  returnPrompt: Return Meat
+  itemPrompt: Take Meat
 --- !u!114 &656930179
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15882,7 +15881,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!114 &835333356
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -30344,6 +30343,7 @@ MonoBehaviour:
     ingredientNames:
     - food_ingredient_potato_mashed
     - food_ingredient_steak_pieces
+    - food_ingredient_carrot_chopped
     resultResourceName: 
     resultPrefab: {fileID: 888010624}
     requiresCooking: 1
@@ -32874,7 +32874,7 @@ MonoBehaviour:
     - food_ingredient_fries
     - French_Fries
     - fries
-    iconPrefab: {fileID: 0}
+    iconPrefab: {fileID: 812678024}
   - displayName: Tomato Soup
     acceptedNames:
     - Tomato Soup
@@ -35168,7 +35168,7 @@ Transform:
   m_GameObject: {fileID: 2032933447}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 2.219, z: 1.402}
+  m_LocalPosition: {x: 0, y: 2.62, z: 1.3}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -37597,7 +37597,7 @@ SceneRoots:
   - {fileID: 1188852045}
   - {fileID: 1637215772}
   - {fileID: 522604280}
+  - {fileID: 693225115}
   - {fileID: 202225391}
   - {fileID: 1163865238}
   - {fileID: 1091204524}
-  - {fileID: 693225115}
