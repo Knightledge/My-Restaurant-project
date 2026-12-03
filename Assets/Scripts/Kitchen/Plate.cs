@@ -92,6 +92,16 @@ public class Plate : MonoBehaviour, IProgressPrompt
         if (inventory == null) inventory = FindAnyObjectByType<PlayerInventory>();
         if (interactor == null) interactor = FindAnyObjectByType<PlayerInteractor>();
 
+        // PlayerInteractor skips carryable objects when the hotbar is full. A
+        // plate in the world still needs its LMB/RMB actions in that state, so
+        // temporarily make it non-carryable until adding an ingredient frees a
+        // slot. E pickup is already unavailable while the hotbar is full.
+        if (inventory != null && interactable != null)
+        {
+            bool canPickUp = !inventory.IsFull;
+            if (interactable.Carryable != canPickUp) interactable.Carryable = canPickUp;
+        }
+
         // The plate has to be in the world and looked at - while carried it is
         // a child of the player, so PlayerInteractor never targets it.
         bool targeted = interactor != null

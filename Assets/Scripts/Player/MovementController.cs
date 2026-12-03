@@ -45,6 +45,11 @@ public class MovementController : MonoBehaviour
     private void Awake()
     {
         rb = GetComponent<Rigidbody>();
+
+        // Collisions should never spin the character; facing is controlled by
+        // MoveRotation below. This also stops corner hits from adding a twist.
+        rb.maxAngularVelocity = 0f;
+
         // Animator is allowed to live on this object or on a child (e.g. the
         // animated character model nested under the physics player object).
         anim = GetComponentInChildren<Animator>();
@@ -146,6 +151,12 @@ public class MovementController : MonoBehaviour
     {
         if (GameSession.Ended) return;
 
+        // Collisions with wall/counter corners can add Y angular velocity to a
+        // non-kinematic Rigidbody. MoveRotation then fights that spin, which
+        // makes the dog whip around when running into a corner. Clear it every
+        // physics step so only this script controls facing.
+        rb.angularVelocity = Vector3.zero;
+
         Vector3 moveDirection = CameraRelativeInput(input);
         if (moveDirection.sqrMagnitude > 0.01f)
         {
@@ -177,6 +188,9 @@ public class MovementController : MonoBehaviour
     private void RotateTowards(Vector3 direction)
     {
         Quaternion targetRotation = Quaternion.LookRotation(direction);
-        rb.MoveRotation(Quaternion.Slerp(transform.rotation, targetRotation, rotationSpeed * Time.fixedDeltaTime));
+        // Start from the physics rotation, not the interpolated Transform one,
+        // so camera switches/collision corrections cannot add an extra twist.
+        rb.MoveRotation(Quaternion.Slerp(rb.rotation, targetRotation,
+            Mathf.Clamp01(rotationSpeed * Time.fixedDeltaTime)));
     }
 }

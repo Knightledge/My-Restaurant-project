@@ -88,8 +88,8 @@ public class PlayerInteractor : MonoBehaviour
             target = newTarget;
         }
 
-        // A station can intentionally have no available action (e.g. an invalid
-        // stew mixture). Hide the prompt entirely instead of showing "[E] ".
+        // Hide the prompt entirely when a station has nothing to say. Otherwise
+        // show the station's text; the key prefix is decided below.
         bool showPrompt = target != null && !string.IsNullOrEmpty(target.Prompt);
         if (promptObject != null && promptObject.activeSelf != showPrompt)
         {
@@ -105,10 +105,11 @@ public class PlayerInteractor : MonoBehaviour
             {
                 promptText.text = "Inventory Full (" + inventory.Count + "/" + inventory.Capacity + ")";
             }
-            else if (!target.ShowInteractionKey || target.Prompt.IndexOf('\n') >= 0)
+            else if (!target.ShowInteractionKey || target.Prompt.IndexOf('\n') >= 0 || HasKeyTag(target.Prompt))
             {
-                // Multi-line prompts and objects that opt out (e.g. a plate)
-                // carry their own wording, so don't prefix them with [E].
+                // Multi-line prompts, objects that opt out (e.g. a plate), and
+                // prompts that already name their own key (e.g. "[Q] Dump")
+                // carry their own controls, so don't prefix them with [E].
                 promptText.text = target.Prompt;
             }
             else
@@ -253,6 +254,22 @@ public class PlayerInteractor : MonoBehaviour
             if (progress != null) return progress;
         }
         return null;
+    }
+
+    /// <summary>True when the prompt already names its own control key, e.g.
+    /// "[Q] Dump". Those prompts must not get the automatic "[E] " prefix.
+    /// </summary>
+    private static bool HasKeyTag(string prompt)
+    {
+        if (string.IsNullOrEmpty(prompt)) return false;
+
+        int open = prompt.IndexOf('[');
+        while (open >= 0)
+        {
+            if (prompt.IndexOf(']', open + 1) > open) return true;
+            open = prompt.IndexOf('[', open + 1);
+        }
+        return false;
     }
 
     private void BuildProgressUi()

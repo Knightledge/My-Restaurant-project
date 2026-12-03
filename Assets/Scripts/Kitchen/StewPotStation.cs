@@ -277,21 +277,21 @@ public class StewPotStation : MonoBehaviour, IProgressPrompt, IDropBlocker
         string prompt;
         if (invalidMixture)
         {
-            prompt = string.Empty; // Blank prompt: E does nothing until Q dumps.
+            prompt = "[Q] Dump";
         }
         else if (matchedRecipe == null)
         {
-            prompt = "Add Ingredients";
+            prompt = contents.Count > 0 ? "[E] Add Ingredients\n[Q] Dump" : "Add Ingredients";
         }
         else if (warnedMissingPrefab && progress >= 1f)
         {
-            prompt = "Assign Result Prefab - " + matchedRecipe.recipeName;
+            prompt = "Assign Result Prefab - " + matchedRecipe.recipeName + "\n[Q] Dump";
         }
         else
         {
             prompt = stirring
-                ? "Stirring " + matchedRecipe.recipeName
-                : "Hold E to Make " + matchedRecipe.recipeName;
+                ? "[E] Stirring " + matchedRecipe.recipeName + "\n[Q] Dump"
+                : "[E] Hold E to Make " + matchedRecipe.recipeName + "\n[Q] Dump";
         }
 
         if (interactable.Prompt != prompt) interactable.Prompt = prompt;
